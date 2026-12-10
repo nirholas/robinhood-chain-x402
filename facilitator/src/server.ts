@@ -36,7 +36,7 @@ export function buildApp(config: FacilitatorConfig, ledger: Ledger) {
   })
 
   app.get('/supported', (_req, res) => {
-    const kinds = supportedNetworks().map((net) => ({
+    const kinds = supportedNetworks(config).map((net) => ({
       x402Version: X402_VERSION,
       scheme: SCHEME,
       network: net.id,

@@ -107,6 +107,12 @@ describe('GET /healthz, /supported, /metrics', () => {
     )
   })
 
+  it('advertises only the networks it was configured to settle on', async () => {
+    const { app } = testApp({ used: false, balance: 1_000_000n, receiptStatus: 'success' })
+    const res = await request(app).get('/supported')
+    expect(res.body.kinds).toEqual([{ x402Version: 1, scheme: 'exact', network: 'robinhood-testnet' }])
+  })
+
   it('exposes Prometheus-formatted metrics', async () => {
     const { app } = testApp({ used: false, balance: 1_000_000n, receiptStatus: 'success' })
     const res = await request(app).get('/metrics')

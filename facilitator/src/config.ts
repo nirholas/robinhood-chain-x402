@@ -6,7 +6,7 @@ import {
   type WalletClient,
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
-import { NETWORKS, requireNetwork, type HoodNetwork } from 'hood402'
+import { requireNetwork, type HoodNetwork } from 'hood402'
 
 export interface NetworkRuntime {
   net: HoodNetwork
@@ -62,7 +62,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): FacilitatorCon
   }
 }
 
-/** All networks the facilitator can settle on, for `/supported`. */
-export function supportedNetworks(): readonly HoodNetwork[] {
-  return NETWORKS
+/** The networks this facilitator instance is configured to settle on, for `/supported`. */
+export function supportedNetworks(config: FacilitatorConfig): readonly HoodNetwork[] {
+  return [...config.runtimes.values()].map((runtime) => runtime.net)
 }
