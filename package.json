@@ -1,9 +1,10 @@
 {
   "name": "hood402",
   "version": "0.1.1",
-  "description": "x402 payment rail for USDG on Robinhood Chain (chain 4663). Spec-conformant `exact`/EIP-3009 server middleware, client fetch wrapper, and a self-hostable facilitator. Interoperates with any standard x402 client.",
+  "description": "x402 payment rail for USDG on Robinhood Chain (chain 4663). Spec-conformant `exact`/EIP-3009 server middleware, client fetch wrapper, and a self-hostable facilitator. Speaks the x402 version 1 wire format, so it interoperates with other x402 v1 clients.",
   "keywords": [
     "x402",
+    "hood402",
     "robinhood",
     "robinhood-chain",
     "usdg",
@@ -11,8 +12,15 @@
     "transferwithauthorization",
     "payments",
     "402",
+    "http-402",
+    "payment-required",
+    "paywall",
     "micropayments",
     "agent-payments",
+    "facilitator",
+    "express",
+    "hono",
+    "typescript",
     "viem",
     "stablecoin"
   ],
@@ -22,7 +30,7 @@
     "type": "git",
     "url": "git+https://github.com/nirholas/robinhood-chain-x402.git"
   },
-  "homepage": "https://github.com/nirholas/robinhood-chain-x402",
+  "homepage": "https://nirholas.github.io/robinhood-chain-x402/",
   "bugs": {
     "url": "https://github.com/nirholas/robinhood-chain-x402/issues"
   },

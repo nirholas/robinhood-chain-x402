@@ -3,8 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>hood402 — the x402 payment rail for USDG on Robinhood Chain</title>
-<meta name="description" content="Spec-conformant x402 exact/EIP-3009 server middleware, client, and a self-hostable facilitator for USDG on Robinhood Chain (chain 4663). Interoperates with any standard x402 client.">
+<title>hood402: x402 payments in USDG on Robinhood Chain</title>
+<meta name="description" content="hood402 is a TypeScript library for the x402 exact scheme with USDG on Robinhood Chain (chain ID 4663): Express and Hono paywall middleware, a paying client with a spend cap, and a self-hostable facilitator.">
+<link rel="canonical" href="https://nirholas.github.io/robinhood-chain-x402/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="hood402">
+<meta property="og:title" content="hood402: x402 payments in USDG on Robinhood Chain">
+<meta property="og:description" content="x402 paywall middleware, a spend-capped paying client and a self-hostable facilitator for USDG on Robinhood Chain (chain ID 4663).">
+<meta property="og:url" content="https://nirholas.github.io/robinhood-chain-x402/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="hood402: x402 payments in USDG on Robinhood Chain">
+<meta name="twitter:description" content="x402 paywall middleware, a spend-capped paying client and a self-hostable facilitator for USDG on Robinhood Chain (chain ID 4663).">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "hood402", "description": "TypeScript library for x402 exact/EIP-3009 payments in USDG on Robinhood Chain: paywall middleware, paying client and self-hostable facilitator.", "codeRepository": "https://github.com/nirholas/robinhood-chain-x402", "programmingLanguage": "TypeScript", "url": "https://nirholas.github.io/robinhood-chain-x402/", "author": {"@type": "Person", "name": "nirholas", "url": "https://github.com/nirholas"}}
+</script>
 <link rel="stylesheet" href="./site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%B8%3C/text%3E%3C/svg%3E">
 </head>
@@ -17,7 +29,6 @@
       <a href="#quickstart">Quickstart</a>
       <a href="#flow" class="hide-sm">How it works</a>
       <a href="#conformance">Conformance</a>
-      <a href="#compare">vs. r0x</a>
       <a href="https://github.com/nirholas/robinhood-chain-x402">GitHub</a>
     </div>
   </div>
@@ -27,7 +38,7 @@
   <h1>The x402 payment rail<br>for <span class="grad">USDG on Robinhood Chain</span></h1>
   <p class="lede">
     Spec-conformant <code>exact</code>/EIP-3009 server middleware, a paying client, and a
-    self-hostable facilitator — gasless USDG micropayments over plain HTTP 402, chain 4663.
+    self-hostable facilitator: gasless USDG micropayments over plain HTTP 402, chain 4663.
     No vendor lock-in: any standard x402 client can pay a hood402 server, and hood402's
     client can pay any standard x402 server.
   </p>
@@ -46,7 +57,7 @@
   </div>
   <p class="sub">
     The whole protocol in one round trip. The server never asks for a card, an API key, or
-    an account — it prices the resource and the client pays for it in-band.
+    an account. It prices the resource and the client pays for it in-band.
   </p>
   <div class="flow" role="img" aria-label="Animated diagram: client requests a resource, server replies 402 Payment Required with a price, client signs a USDG payment and retries, server settles and returns 200 with the resource.">
     <div class="actor">
@@ -75,7 +86,7 @@
 
 <section class="block" id="quickstart">
   <h2>Quickstart</h2>
-  <p class="sub">Node ≥ 20. <code>viem</code> is a peer dependency.</p>
+  <p class="sub">Node <code>^22.20.0 || &gt;=24.5.0</code>. <code>viem</code> <code>^2.55.0</code> is a peer dependency.</p>
 
   <div class="tabs" role="tablist" aria-label="Quickstart by package">
     <button class="tab-btn" role="tab" aria-selected="true" aria-controls="tab-server" id="btn-server">Server</button>
@@ -100,7 +111,7 @@ app.get('/premium', paywall({
     <p class="sub">
       No <code>facilitator</code>? Pass <code>wallet</code> (a viem <code>WalletClient</code>
       with a gas key), <code>account</code>, and <code>reader</code> (a viem
-      <code>PublicClient</code>) instead — the server settles locally.
+      <code>PublicClient</code>) instead, and the server settles locally.
     </p>
   </div>
 
@@ -128,17 +139,17 @@ FACILITATOR_NETWORKS=robinhood,robinhood-testnet \
 npm start
 # -&gt; GET  /healthz    /supported    /metrics
 # -&gt; POST /verify      /settle</code></pre>
-    <p class="sub">Or build the Docker image — see the <a href="https://github.com/nirholas/robinhood-chain-x402/tree/main/facilitator">facilitator README</a>.</p>
+    <p class="sub">Or build the Docker image, see the <a href="https://github.com/nirholas/robinhood-chain-x402/tree/main/facilitator">facilitator README</a>.</p>
   </div>
 </section>
 
 <section class="block" id="conformance">
   <h2>Spec conformance</h2>
   <p class="sub">
-    hood402 implements x402 v1's <code>exact</code> scheme for EVM verbatim — the
+    hood402 implements x402 v1's <code>exact</code> scheme for EVM verbatim: the
     <code>X-PAYMENT</code>/<code>X-PAYMENT-RESPONSE</code> header pair, the
     <code>PaymentRequirements</code> shape, and the facilitator <code>/verify</code>,
-    <code>/settle</code>, <code>/supported</code> endpoints — so it interoperates with the
+    <code>/settle</code>, <code>/supported</code> endpoints, so it interoperates with the
     wider x402 client ecosystem out of the box, not just its own client.
   </p>
   <div class="grid">
@@ -148,7 +159,7 @@ npm start
         USDG is a facet/diamond stablecoin. Its base implementation doesn't expose
         EIP-3009, but <code>getFacet(bytes4)</code> proves <code>transferWithAuthorization</code>,
         <code>receiveWithAuthorization</code>, and <code>authorizationState</code> are all
-        registered — verified live on both networks. hood402 settles with the standard
+        registered, verified live on both networks. hood402 settles with the standard
         gasless EIP-3009 path; the facilitator pays gas, the payer signs and needs no ETH.
       </p>
     </div>
@@ -165,7 +176,7 @@ npm start
       <p>
         Every authorization carries a random 32-byte nonce. The facilitator checks
         <code>authorizationState(payer, nonce)</code> before broadcasting and claims an
-        idempotency slot in its ledger first — a retried <code>/settle</code> for the same
+        idempotency slot in its ledger first, so a retried <code>/settle</code> for the same
         signed payment returns the original transaction instead of double-spending gas.
       </p>
     </div>
@@ -173,40 +184,36 @@ npm start
       <h3>Networks</h3>
       <p>
         Mainnet <code>robinhood</code> (chain 4663) and testnet <code>robinhood-testnet</code>
-        (chain 46630) — both with live, verified USDG deployments.
+        (chain 46630), both with live, verified USDG deployments.
       </p>
     </div>
   </div>
 </section>
 
-<section class="block" id="compare">
-  <h2>hood402 vs. r0x</h2>
-  <p class="sub">
-    <a href="https://github.com/nhevers/project-r0x">r0x</a> is a hosted facilitator plus an
-    agent-OS SDK and MCP plugin — you call r0x's service and its skill catalog. hood402 is
-    the other end of that spectrum: protocol primitives you self-host, with no dependency on
-    any one operator.
-  </p>
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr><th></th><th>hood402</th><th>r0x</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>What it is</td><td>Middleware + client + facilitator you run yourself</td><td>Hosted facilitator + agent SDK + MCP plugin</td></tr>
-        <tr><td>x402 wire format</td><td>v1 — <code>X-PAYMENT</code> / <code>X-PAYMENT-RESPONSE</code>, matches the deployed client ecosystem (<code>x402-fetch</code>, <code>x402-axios</code>, etc.)</td><td>v2-style CAIP-2 network naming (<code>eip155:4663</code>) and a <code>PAYMENT-RESPONSE</code> header</td></tr>
-        <tr><td>Settlement</td><td class="yes">EIP-3009 <code>transferWithAuthorization</code></td><td class="yes">EIP-3009 <code>TransferWithAuthorization</code></td></tr>
-        <tr><td>Run your own facilitator</td><td class="yes">Yes — Dockerfile + Cloud Run docs included</td><td class="no">No — r0x operates the facilitator</td></tr>
-        <tr><td>Skill catalog / agent OS</td><td class="no">Out of scope — protocol only</td><td class="yes">18 MCP tools (trade, bridge, liquidity, …)</td></tr>
-        <tr><td>License</td><td>Apache-2.0</td><td>MIT</td></tr>
-      </tbody>
-    </table>
+<section class="block" id="faq">
+  <h2>FAQ</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>What is hood402?</h3>
+      <p>A TypeScript library (npm <code>hood402</code>) for the x402 <code>exact</code> scheme with USDG on Robinhood Chain: paywall middleware for Express and Hono, a client that pays a 402 automatically, and a self-hostable facilitator (npm <code>hood402-facilitator</code>).</p>
+    </div>
+    <div class="card">
+      <h3>Does the payer need ETH?</h3>
+      <p>No. The payer signs an EIP-3009 authorization. Whoever settles, the facilitator or your own server, broadcasts the transaction and pays the gas.</p>
+    </div>
+    <div class="card">
+      <h3>Do I need a facilitator?</h3>
+      <p>No. Pass <code>facilitator</code> to delegate, or pass <code>wallet</code>, <code>account</code> and <code>reader</code> to verify and settle inside your own server.</p>
+    </div>
+    <div class="card">
+      <h3>How is spending limited?</h3>
+      <p><code>Hood402Client</code> tracks a total per origin and throws <code>SpendCapExceededError</code> before signing anything above <code>maxSpendPerOrigin</code> (default 1.00 USDG).</p>
+    </div>
+    <div class="card">
+      <h3>Which x402 version?</h3>
+      <p>Version 1, the <code>exact</code> scheme only, with the <code>X-PAYMENT</code> and <code>X-PAYMENT-RESPONSE</code> headers. The full list of answers is in the <a href="https://github.com/nirholas/robinhood-chain-x402#faq">README FAQ</a>.</p>
+    </div>
   </div>
-  <p class="sub" style="margin-top:14px">
-    They're complementary, not competing: an r0x agent can pay a hood402-protected endpoint,
-    and a hood402 client can pay an r0x-facilitated one — both speak <code>exact</code>/EIP-3009
-    USDG under the hood.
-  </p>
 </section>
 
 <div class="disclosure">
@@ -218,7 +225,7 @@ npm start
 </main>
 
 <footer class="wrap">
-  <span>Apache-2.0 licensed. Built by <a href="https://x.com/nichxbt">nirholas</a> · <a href="https://three.ws">three.ws</a></span>
+  <span>All rights reserved, see <a href="https://github.com/nirholas/robinhood-chain-x402/blob/main/LICENSE">LICENSE</a>. Built by <a href="https://x.com/nichxbt">nirholas</a> · <a href="https://three.ws">three.ws</a></span>
   <span><a href="https://github.com/nirholas/robinhood-chain-x402">GitHub</a> · <a href="https://github.com/nirholas/robinhood-chain-x402/blob/main/facilitator/README.md">Facilitator docs</a></span>
 </footer>
 

@@ -5,7 +5,7 @@ description: Add an x402 USDG paywall to an HTTP API on Robinhood Chain, pay x40
 
 # hood402
 
-`hood402` (npm, `npm install hood402 viem`, Node 20+) implements the standard x402 `exact` scheme over EIP-3009 for USDG on Robinhood Chain: mainnet `robinhood` (4663) and `robinhood-testnet` (46630). Payments are gasless for the payer. Headers: `X-PAYMENT` and `X-PAYMENT-RESPONSE`.
+`hood402` (npm, `npm install hood402 viem`, Node `^22.20.0 || >=24.5.0`) implements the standard x402 `exact` scheme over EIP-3009 for USDG on Robinhood Chain: mainnet `robinhood` (4663) and `robinhood-testnet` (46630). Payments are gasless for the payer. Headers: `X-PAYMENT` and `X-PAYMENT-RESPONSE`.
 
 ## Server: charge for an endpoint
 

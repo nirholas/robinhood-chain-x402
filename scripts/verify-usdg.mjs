@@ -36,7 +36,7 @@ const AUTHORIZATION_STATE_SELECTOR = '0xe94a0102'
 const ZERO = '0x0000000000000000000000000000000000000000'
 
 async function checkNetwork(net) {
-  console.log(`\n${net.id} (chain ${net.chainId}) — USDG ${net.usdg}`)
+  console.log(`\n${net.id} (chain ${net.chainId}): USDG ${net.usdg}`)
   const client = createPublicClient({ chain: net.chain, transport: http(net.rpcUrl) })
 
   let ok = true

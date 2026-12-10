@@ -1,58 +1,51 @@
 # AGENTS.md
 
-Operating notes for AI coding agents (Claude Code, Codex, Cursor, Copilot and others) working in this repository. Everything here is derived from the files actually in the tree, so trust it over guesses, and update it when the facts change.
+Operating notes for AI coding agents (Claude Code, Codex, Cursor, Copilot and others) working in this repository. Everything here is derived from the files in the tree, so trust it over guesses and update it when the facts change.
 
 ## What this repository is
 
-x402 payment rail for USDG on Robinhood Chain - spec-conformant exact/EIP-3009 middleware, client fetch wrapper, self-hostable facilitator.
+The GitHub repository `nirholas/robinhood-chain-x402` publishes the npm package `hood402` (version 0.1.1): a TypeScript library for the x402 `exact` scheme (EIP-3009 `transferWithAuthorization`) with USDG on Robinhood Chain, chain ID 4663 (testnet 46630). It has paywall middleware for Express and Hono, a paying `fetch` client with a per-origin spend cap, and protocol primitives (`verifyPayment`, `settlePayment`, `buildRequirements`). It speaks x402 version 1 only (`X-PAYMENT` and `X-PAYMENT-RESPONSE` headers).
 
-- Homepage: https://nirholas.github.io/robinhood-chain-x402/
+The `facilitator/` workspace is a second package, `hood402-facilitator`: an Express service with `/healthz`, `/supported`, `/verify`, `/settle` and `/metrics`, backed by a SQLite ledger (Node's built-in `node:sqlite`). Its `hood402` dependency is `file:..` in this repo.
+
+- Docs site: https://nirholas.github.io/robinhood-chain-x402/ (GitHub Pages, served from `docs/` on `main`, deploys on push)
 - Source: https://github.com/nirholas/robinhood-chain-x402
-- Primary language: TypeScript
-- License: Other (see the LICENSE file)
+- License: proprietary, all rights reserved (see `LICENSE`). Do not change it.
 
 ## Repository layout
 
-- `docs/`
-- `examples/`
-- `facilitator/`
-- `scripts/`
-- `src/`
-- `tests/`
-- `README.md`
-- `LICENSE`
-- `package.json`
+- `src/index.ts`: root exports (types, network registry, `buildRequirements`, `verifyPayment`, `settlePayment`, codecs, `FacilitatorClient`).
+- `src/networks.ts`: the two networks, USDG addresses and EIP-712 domain, aliases (`resolveNetwork`, `requireNetwork`).
+- `src/challenge.ts`: building 402 bodies and requirements. `src/verify.ts`, `src/settle.ts`: the verify and settle state machines. `src/scheme/`: EIP-3009 typed data and header codecs.
+- `src/server/index.ts`: `PaywallEngine`, `paywall` (Express), `honoPaywall` (Hono). `src/client/index.ts`: `Hood402Client`, `fromAccount`, `fromWalletClient`, `wrapFetch`.
+- `facilitator/src/`: `config.ts` (env and per-network viem clients), `ledger.ts` (SQLite idempotency), `server.ts` (HTTP routes), `index.ts` (entry).
+- `tests/` and `facilitator/tests/`: vitest suites, offline (viem calls are stubbed).
+- `examples/`: `demo-server.ts` and `e2e.ts` (`npm run e2e` reads live chain state). `scripts/verify-usdg.mjs`: live proof that USDG exposes the EIP-3009 facet (needs `npm run build` first).
+- `docs/`: the static site (`index.html`, `site.css`, `sitemap.xml`, `llms.txt`). `plugins/hood402/` and `.claude-plugin/`: Claude Code plugin packaging.
 
-Tests live in `tests/`. Add or update a test next to the code you change.
-
-## Setup
+## Setup and commands
 
 ```bash
-npm install
+npm ci
+npm run build       # tsup, writes dist/ (the facilitator tests import the built package)
+npm run typecheck
+npm test            # root suite
+cd facilitator && npx vitest run tests && npx tsc --noEmit
 ```
 
-## Commands
-
-| Task | Command |
-|---|---|
-| build | `npm run build` |
-| test | `npm test` |
-| typecheck | `npm run typecheck` |
-
-Run the test and lint commands above before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
+There is no lint script. `engines.node` is `^22.20.0 || >=24.5.0`.
 
 ## Conventions
 
-- This is a monorepo (`workspaces` in `package.json`); run scripts from the root unless a package README says otherwise.
-- TypeScript runs in strict mode; do not loosen `tsconfig.json` to make an error go away.
-- `.env` files are gitignored; never commit credentials, and read configuration from environment variables.
-- Read the surrounding code before adding to it, and match its naming, file organisation and error-handling style.
-- Keep `README.md` accurate: if a change alters behaviour, commands or configuration, update the docs in the same commit.
-- Do not leave TODO comments, stub functions, placeholder data or commented-out code behind. Finish what you start or leave it out.
-- Small, focused commits with a subject line that describes the change, not the act of committing.
+- TypeScript strict mode; do not loosen `tsconfig.json`.
+- Add or update a test next to the code you change. Reproduce a bug with a failing test before fixing it.
+- `.env` files are gitignored. Never commit a key. `FACILITATOR_PRIVATE_KEY` and `ROBINHOOD_CHAIN_PRIVATE_KEY` are read from the environment only.
+- Moving USDG is irreversible. Never run `npm run e2e` or the demo against mainnet with a funded key without the owner's explicit say-so.
+- Keep `README.md`, `docs/index.html` and `llms-full.txt` in step with behaviour changes. `llms-full.txt` is the README up to "Star History" with the badges block removed.
+- Keep the `<!-- three.ws:... -->`, watermark and `<!-- pq-crypto:... -->` blocks as they are.
+- Do not add workflows under `.github/workflows/`.
 
 ## Where to raise things
 
 - Bugs and feature requests: https://github.com/nirholas/robinhood-chain-x402/issues
-- Questions and ideas: https://github.com/nirholas/robinhood-chain-x402/discussions
 - Security issues: report privately at https://github.com/nirholas/robinhood-chain-x402/security/advisories/new, never in a public issue.

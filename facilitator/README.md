@@ -1,24 +1,28 @@
 # hood402-facilitator
 
-A self-hostable x402 facilitator for USDG on Robinhood Chain. Verifies and settles
-`exact`/EIP-3009 payments per the [x402 spec](https://github.com/coinbase/x402), backed by an
-idempotent SQLite ledger. This is what `hood402/server`'s `paywall({ facilitator })` option
-talks to — and any other x402-speaking resource server can use it too, since it implements
-the standard `/verify` and `/settle` HTTP contract.
+**hood402-facilitator is a self-hostable x402 facilitator service for USDG on Robinhood Chain (chain ID 4663).** It verifies and settles `exact`/EIP-3009 payments per the [x402 spec](https://github.com/coinbase/x402) (version 1), backed by an idempotent SQLite ledger. This is what `hood402/server`'s `paywall({ facilitator })` option talks to, and any other x402 v1 resource server can use it too, since it implements the standard `/verify` and `/settle` HTTP contract. It is published on npm as `hood402-facilitator`; the source is the `facilitator/` directory of the `nirholas/robinhood-chain-x402` repository.
 
 Built on the [`hood402`](..) protocol package. Part of the [hood402](..) repo.
 
 ## Why run your own facilitator
 
 - **No vendor lock-in.** Point `paywall({ facilitator })` at your own instance instead of a
-  third party's — you control uptime, key custody, and settlement policy.
+  third party's: you control uptime, key custody, and settlement policy.
 - **Idempotent by construction.** A `(network, payer, nonce)` unique key in the SQLite
   ledger means a retried `/settle` call for the same signed payment returns the original
   transaction instead of broadcasting (and paying gas) twice.
-- **Zero native dependencies.** The ledger uses Node's built-in `node:sqlite` — no
+- **Zero native dependencies.** The ledger uses Node's built-in `node:sqlite`, no
   `better-sqlite3`, no native compilation step, trivial Docker builds.
 
 ## Install & run
+
+From npm (Node `>=22` for `node:sqlite`; the repo's `engines` range is `^22.20.0 || >=24.5.0`):
+
+```bash
+FACILITATOR_PRIVATE_KEY=0x... FACILITATOR_NETWORKS=robinhood-testnet npx hood402-facilitator
+```
+
+From a clone:
 
 ```bash
 git clone https://github.com/nirholas/robinhood-chain-x402.git
@@ -30,14 +34,14 @@ npm start
 ```
 
 ```
-hood402-facilitator listening on :4021 — signer 0x... — networks: robinhood, robinhood-testnet
+hood402-facilitator listening on :4021, signer 0x..., networks: robinhood, robinhood-testnet
 ```
 
 ### Environment variables
 
 | Variable | Required | Default | Meaning |
 |---|---|---|---|
-| `FACILITATOR_PRIVATE_KEY` | yes | — | The gas wallet that broadcasts settlement transactions. Needs ETH on every network it settles. Never holds user funds — it only relays signed EIP-3009 authorizations. |
+| `FACILITATOR_PRIVATE_KEY` | yes | none | The gas wallet that broadcasts settlement transactions. Needs ETH on every network it settles. Never holds user funds, it only relays signed EIP-3009 authorizations. |
 | `FACILITATOR_NETWORKS` | no | `robinhood,robinhood-testnet` | Comma-separated networks to settle on. |
 | `ROBINHOOD_RPC_URL` | no | public mainnet RPC | Override the mainnet RPC (e.g. an Alchemy endpoint for higher rate limits). |
 | `ROBINHOOD_TESTNET_RPC_URL` | no | public testnet RPC | Override the testnet RPC. |
@@ -52,8 +56,7 @@ hood402-facilitator listening on :4021 — signer 0x... — networks: robinhood,
 ```
 
 ### `GET /supported`
-The `(x402Version, scheme, network)` triples this facilitator settles — per spec, so any
-x402 client can discover compatibility before paying.
+The `(x402Version, scheme, network)` triples this instance is configured to settle on (one per entry in `FACILITATOR_NETWORKS`), so any x402 client can discover compatibility before paying.
 ```json
 { "kinds": [{ "x402Version": 1, "scheme": "exact", "network": "robinhood" }, ...] }
 ```
@@ -77,12 +80,12 @@ result instead of re-broadcasting. A concurrent duplicate mid-flight gets `409` 
 `errorReason: "authorization_already_used"`.
 
 ### `GET /metrics`
-Prometheus text format — settlement counts by status and total USDG settled (atomic units).
+Prometheus text format with settlement counts by status and total USDG settled (atomic units).
 
 ## Deploying to Google Cloud Run
 
 ```bash
-# from robinhood/hood402/ (the repo root — the facilitator depends on the sibling package)
+# from the repo root (the facilitator depends on the sibling package)
 docker build -f facilitator/Dockerfile -t hood402-facilitator .
 
 gcloud run deploy hood402-facilitator \
@@ -95,10 +98,10 @@ gcloud run deploy hood402-facilitator \
 ```
 
 The SQLite ledger lives at `/app/data` inside the container. Cloud Run's filesystem is
-ephemeral per-instance — for production durability, either mount a Cloud Storage FUSE
+ephemeral per-instance. For production durability, either mount a Cloud Storage FUSE
 volume at `/app/data`, or point `LEDGER_PATH` at a persistent disk. A lost ledger only
 risks re-broadcasting an already-settled nonce, which the on-chain
-`authorizationState` check catches before any gas is spent — the ledger is an
+`authorizationState` check catches before any gas is spent. The ledger is an
 optimization for skipping a wasted RPC round trip, not the sole source of truth for
 double-spend prevention.
 
@@ -114,10 +117,7 @@ docker run --rm -p 4021:4021 \
 
 ## Publishing
 
-This package's `hood402` dependency is `file:..` for local development inside the monorepo.
-Before `npm publish`, change it to a real semver range (e.g. `"hood402": "^0.1.0"`) matching
-the version actually published to the registry — `npm pack` succeeds either way, but a
-`file:` dependency does not resolve for an external installer.
+In this repository the `hood402` dependency is `file:..` so the facilitator builds against the sibling package. The npm package `hood402-facilitator` declares a semver range (`^0.1.0`) instead, because a `file:` dependency does not resolve for an external installer. Change it to a real range before `npm publish`.
 
 ## License
 
