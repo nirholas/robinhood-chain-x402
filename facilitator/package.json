@@ -7,7 +7,7 @@
   "author": "nirholas (https://x.com/nichxbt)",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "bin": {
     "hood402-facilitator": "./dist/index.js"
