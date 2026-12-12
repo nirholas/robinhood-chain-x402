@@ -1,7 +1,7 @@
 # Build context is the repo root (robinhood/hood402/), because the facilitator
 # depends on the sibling `hood402` package:
 #   docker build -f facilitator/Dockerfile -t hood402-facilitator .
-FROM node:22-slim AS build
+FROM node:26-slim AS build
 
 # 1. Build the core protocol package and pack it into a tarball so the
 #    facilitator installs a real copy (not a symlink out of the build context).
@@ -25,7 +25,7 @@ COPY facilitator/src ./src
 RUN npm run build
 RUN npm prune --omit=dev
 
-FROM node:22-slim AS runtime
+FROM node:26-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 
