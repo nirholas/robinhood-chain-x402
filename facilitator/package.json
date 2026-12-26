@@ -24,7 +24,7 @@
   "dependencies": {
     "express": "^5.3.0",
     "hood402": "file:..",
-    "viem": "^2.58.13"
+    "viem": "^2.58.15"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
@@ -32,7 +32,7 @@
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }
